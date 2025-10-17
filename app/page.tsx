@@ -1,18 +1,16 @@
 "use client";
 
 import {
-  Authenticated,
-  Unauthenticated,
   useMutation,
   useQuery,
 } from "convex/react";
 import { api } from "../convex/_generated/api";
 import Link from "next/link";
-import { SignUpButton } from "@clerk/nextjs";
-import { SignInButton } from "@clerk/nextjs";
-import { UserButton } from "@clerk/nextjs";
+import { SignUpButton, SignInButton, UserButton, useUser } from "@clerk/nextjs";
 
 export default function Home() {
+  const { isSignedIn, isLoaded } = useUser();
+
   return (
     <>
       <header className="sticky top-0 z-10 bg-background p-4 border-b-2 border-slate-200 dark:border-slate-800 flex flex-row justify-between items-center">
@@ -23,12 +21,15 @@ export default function Home() {
         <h1 className="text-4xl font-bold text-center">
           Convex + Next.js + Clerk
         </h1>
-        <Authenticated>
+        {!isLoaded ? (
+          <div className="mx-auto">
+            <p>Loading authentication...</p>
+          </div>
+        ) : isSignedIn ? (
           <Content />
-        </Authenticated>
-        <Unauthenticated>
+        ) : (
           <SignInForm />
-        </Unauthenticated>
+        )}
       </main>
     </>
   );
@@ -53,19 +54,20 @@ function SignInForm() {
 }
 
 function Content() {
-  const { viewer, numbers } =
-    useQuery(api.myFunctions.listNumbers, {
-      count: 10,
-    }) ?? {};
+  const data = useQuery(api.myFunctions.listNumbers, {
+    count: 10,
+  });
   const addNumber = useMutation(api.myFunctions.addNumber);
 
-  if (viewer === undefined || numbers === undefined) {
+  if (data === undefined) {
     return (
       <div className="mx-auto">
-        <p>loading... (consider a loading skeleton)</p>
+        <p>loading data...</p>
       </div>
     );
   }
+
+  const { viewer, numbers } = data;
 
   return (
     <div className="flex flex-col gap-8 max-w-lg mx-auto">

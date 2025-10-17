@@ -16,6 +16,10 @@ export const listNumbers = query({
   handler: async (ctx, args) => {
     //// Read the database as many times as you need here.
     //// See https://docs.convex.dev/database/reading-data.
+    const identity = await ctx.auth.getUserIdentity();
+    console.log("Auth identity:", identity);
+    console.log("Has auth?", identity !== null);
+    
     const numbers = await ctx.db
       .query("numbers")
       // Ordered by _creationTime, return most recent
